@@ -12,7 +12,7 @@ def data_info(df):
     info = {"filas_columnas": df.shape, "tipos_datos": df.dtypes, "valores_nulos": df.isnull().sum()}
     return info
 
-def analyze_variables(df):
+def variables(df):
     "Estadísticas y ejemplos de valores únicos."
     descriptivas = df.describe(include='all')
     unicos = {}
@@ -20,14 +20,21 @@ def analyze_variables(df):
         unicos[col] = df[col].unique()[:10]  # Devuelve las primeras 10 columnas
     return descriptivas, unicos
 
-
-def statistics_summary(df):
+def medidas_ten_cen_y_dis(df):
     "Media, mediana y desviación estándar."
     stats = {}
     numeric_cols = df.select_dtypes(include=['int64', 'float64']).columns
     for col in numeric_cols:
         stats[col] = {"media": df[col].mean(), "mediana": df[col].median(), "desviacion_estandar": df[col].std()}
     return stats
+
+def range(df):
+    "Calcula el rango de las variables numéricas."
+    ranges = {}
+    numeric_cols = df.select_dtypes(include=['int64', 'float64']).columns
+    for col in numeric_cols:
+        ranges[col] = df[col].max() - df[col].min()
+    return ranges
 
 def main():
     df = load_data(file_path)
@@ -39,16 +46,11 @@ def main():
     print("\nTipos de datos:\n", info["tipos_datos"])
     print("\nValores nulos:\n", info["valores_nulos"])
 
-    descriptivas, unicos = analyze_variables(df)
-    print("\nEstadísticas descriptivas:")
-    print(descriptivas)
-    print("\nEjemplos de valores únicos (primeros 10):")
-    print(unicos)
-
-    stats = statistics_summary(df)
+    stats = medidas_ten_cen_y_dis(df)
     print("\nMedidas de tendencia central y dispersión:")
     print(pd.DataFrame(stats).T)
+
+    rango = range(df)
+    print("\nRango (máximo - mínimo) de las columnas numéricas:")
+    print(pd.Series(rango))
 main() 
-
-
-
